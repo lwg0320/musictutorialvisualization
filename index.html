@@ -1,0 +1,889 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Chord Progression Tutorial</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: system-ui, -apple-system, sans-serif;
+    background: #f8f7f4;
+    color: #1a1a18;
+    padding: 1.5rem;
+    max-width: 780px;
+    margin: 0 auto;
+  }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #6b6b66; margin-bottom: 1rem; }
+
+  .key-bar {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    background: #fff; border: 0.5px solid #ddd; border-radius: 12px;
+    padding: 10px 14px; margin-bottom: 1.2rem;
+  }
+  .key-bar-label { font-size: 12px; color: #6b6b66; font-weight: 500; white-space: nowrap; }
+  .note-btns { display: flex; gap: 4px; flex-wrap: wrap; }
+  .note-btn {
+    padding: 4px 10px; border-radius: 8px; border: 0.5px solid #bbb;
+    font-size: 13px; cursor: pointer; background: transparent; color: #444;
+    transition: all 0.12s; font-family: inherit; min-width: 32px; text-align: center;
+  }
+  .note-btn:hover { background: #eee; }
+  .note-btn.active { background: #1a1a18; color: #fff; border-color: #1a1a18; font-weight: 500; }
+  .acc-btns { display: flex; gap: 4px; }
+  .acc-btn {
+    padding: 4px 10px; border-radius: 8px; border: 0.5px solid #bbb;
+    font-size: 13px; cursor: pointer; background: transparent; color: #444;
+    transition: all 0.12s; font-family: inherit;
+  }
+  .acc-btn:hover { background: #eee; }
+  .acc-btn.active { background: #555; color: #fff; border-color: #555; }
+  .mode-btns { display: flex; gap: 4px; margin-left: 4px; }
+  .mode-btn {
+    padding: 4px 12px; border-radius: 8px; border: 0.5px solid #bbb;
+    font-size: 13px; cursor: pointer; background: transparent; color: #444;
+    transition: all 0.12s; font-family: inherit; font-weight: 500;
+  }
+  .mode-btn.major.active { background: #3b82f6; color: #fff; border-color: #3b82f6; }
+  .mode-btn.minor.active { background: #7c3aed; color: #fff; border-color: #7c3aed; }
+  .key-display {
+    margin-left: auto; font-size: 15px; font-weight: 600;
+    color: #1a1a18; white-space: nowrap;
+  }
+  .key-display span { color: #6b6b66; font-weight: 400; font-size: 12px; margin-left: 4px; }
+  .divider { width: 1px; height: 20px; background: #ddd; margin: 0 2px; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  .tab {
+    padding: 6px 14px; border: 0.5px solid #bbb; border-radius: 8px;
+    font-size: 13px; cursor: pointer; background: transparent; color: #6b6b66;
+    transition: all 0.15s; font-family: inherit;
+  }
+  .tab:hover { background: #eee; color: #1a1a18; }
+  .tab.active { background: #eee; color: #1a1a18; border-color: #888; font-weight: 500; }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .section-title { font-size: 16px; font-weight: 500; margin-bottom: 4px; }
+  .section-sub   { font-size: 13px; color: #6b6b66; margin-bottom: 1rem; }
+
+  /* ── PAGE 1 ── */
+  .circle-wrap { display: flex; flex-direction: column; align-items: center; gap: 1rem; }
+  .chord-info { min-height: 70px; text-align: center; }
+  .chord-info .chord-name { font-size: 20px; font-weight: 500; }
+  .chord-info .chord-sub  { font-size: 13px; color: #888; margin-top: 2px; }
+  .chord-info .chord-desc { font-size: 13px; color: #6b6b66; margin-top: 4px; }
+  .chord-info .chord-goes { font-size: 13px; color: #185fa5; margin-top: 4px; }
+
+  /* ── PAGE 2 ── */
+  .flow-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 12px; }
+  .flow-card {
+    background: #fff; border: 0.5px solid #ddd; border-radius: 12px;
+    padding: 14px 16px; cursor: pointer; transition: border-color 0.15s;
+  }
+  .flow-card:hover { border-color: #888; }
+  .flow-card.active { border: 1.5px solid #185fa5; }
+  .flow-card .from { font-size: 20px; font-weight: 500; }
+  .flow-card .from-name { font-size: 12px; color: #888; margin-top: 1px; margin-bottom: 4px; }
+  .flow-card .arrow { color: #6b6b66; font-size: 11px; margin: 4px 0; }
+  .flow-card .to-chips { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 6px; }
+  .chip { padding: 2px 8px; border-radius: 20px; font-size: 12px; font-weight: 500; }
+  .chip.free   { background: #dcfce7; color: #166534; }
+  .chip.common { background: #dbeafe; color: #1e40af; }
+  .chip.rare   { background: #f1f0ec; color: #6b6b66; }
+  .chip.back   { background: #fef3c7; color: #92400e; }
+  .flow-detail {
+    margin-top: 1rem; background: #f1f0ec; border-radius: 8px;
+    padding: 14px 16px; font-size: 13px; color: #6b6b66;
+    min-height: 80px; line-height: 1.6;
+  }
+  .flow-detail strong { color: #1a1a18; font-weight: 500; }
+
+  /* ── PAGE 3 ── */
+  .prog-list { display: flex; flex-direction: column; gap: 12px; }
+  .prog-card { background: #fff; border: 0.5px solid #ddd; border-radius: 12px; padding: 14px 16px; }
+  .prog-name { font-size: 14px; font-weight: 500; margin-bottom: 6px; }
+  .prog-chords { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 8px; align-items: center; }
+  .prog-chord {
+    min-width: 52px; height: 52px; padding: 0 6px;
+    border-radius: 8px; border: 0.5px solid #ddd;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    font-size: 13px; font-weight: 500; position: relative;
+  }
+  .prog-chord .numeral { font-size: 9px; font-weight: 400; opacity: 0.55; margin-top: 2px; }
+  .prog-arrow { color: #6b6b66; font-size: 16px; }
+  .prog-note  { font-size: 12px; color: #6b6b66; line-height: 1.5; }
+
+  /* Chord colors */
+  .c1 { background: #EEEDFE; color: #3C3489; border-color: #AFA9EC; }
+  .c2 { background: #E6F1FB; color: #0C447C; border-color: #85B7EB; }
+  .c3 { background: #EAF3DE; color: #27500A; border-color: #97C459; }
+  .c4 { background: #FAEEDA; color: #633806; border-color: #EF9F27; }
+  .c5 { background: #FAECE7; color: #712B13; border-color: #F0997B; }
+  .c6 { background: #FBEAF0; color: #72243E; border-color: #ED93B1; }
+  .c7 { background: #FCEBEB; color: #791F1F; border-color: #F09595; }
+
+  /* ── PAGE 4 ── */
+  .tension-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  .tension-card { background: #fff; border: 0.5px solid #ddd; border-radius: 12px; padding: 14px; }
+  .tension-label { font-size: 11px; font-weight: 500; letter-spacing: .5px; color: #6b6b66; text-transform: uppercase; margin-bottom: 8px; }
+  .tension-steps { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .t-step { padding: 4px 10px; border-radius: 20px; font-size: 13px; font-weight: 500; white-space: nowrap; }
+  .t-stable  { background: #dcfce7; color: #166534; }
+  .t-mild    { background: #dbeafe; color: #1e40af; }
+  .t-tense   { background: #fef3c7; color: #92400e; }
+  .t-resolve { background: #f1f0ec; color: #6b6b66; }
+  .t-arrow   { color: #6b6b66; font-size: 12px; }
+  .tension-desc { font-size: 12px; color: #6b6b66; margin-top: 8px; line-height: 1.5; }
+
+  /* Legend */
+  .legend { display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 1rem; font-size: 12px; }
+  .legend-item { display: flex; align-items: center; gap: 4px; color: #6b6b66; }
+  .legend-dot  { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+  .voice-note { font-size: 12px; color: #6b6b66; margin-top: 8px; line-height: 1.5; }
+
+  /* ── Map Legend ── */
+  .map-legend {
+    display: flex; align-items: center; gap: 10px; flex-wrap: wrap;
+    font-size: 12px; color: #6b6b66;
+    background: #fff; border: 0.5px solid #ddd; border-radius: 10px;
+    padding: 8px 14px; margin-top: 4px;
+  }
+  .map-legend-label { font-weight: 500; color: #1a1a18; white-space: nowrap; }
+  .map-legend-items { display: flex; gap: 14px; flex-wrap: wrap; align-items: center; }
+  .map-legend-item  { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .map-legend-item svg { flex-shrink: 0; }
+
+  @media (max-width: 480px) {
+    .tension-grid { grid-template-columns: 1fr; }
+    .tabs { gap: 4px; }
+    .tab { font-size: 12px; padding: 5px 10px; }
+    .key-bar { gap: 6px; }
+  }
+</style>
+</head>
+<body>
+
+<h1>Chord Progression Tutorial</h1>
+<p class="subtitle">An interactive guide to how chords move in tonal music</p>
+
+<!-- ══ Key Selector ══ -->
+<div class="key-bar">
+  <span class="key-bar-label">Key:</span>
+  <div class="note-btns" id="note-btns">
+    <button class="note-btn active" data-note="C" onclick="setNote('C',this)">C</button>
+    <button class="note-btn" data-note="D" onclick="setNote('D',this)">D</button>
+    <button class="note-btn" data-note="E" onclick="setNote('E',this)">E</button>
+    <button class="note-btn" data-note="F" onclick="setNote('F',this)">F</button>
+    <button class="note-btn" data-note="G" onclick="setNote('G',this)">G</button>
+    <button class="note-btn" data-note="A" onclick="setNote('A',this)">A</button>
+    <button class="note-btn" data-note="B" onclick="setNote('B',this)">B</button>
+  </div>
+  <div class="divider"></div>
+  <div class="acc-btns">
+    <button class="acc-btn active" data-acc="" onclick="setAcc('',this)">♮</button>
+    <button class="acc-btn" data-acc="#" onclick="setAcc('#',this)">♯</button>
+    <button class="acc-btn" data-acc="b" onclick="setAcc('b',this)">♭</button>
+  </div>
+  <div class="divider"></div>
+  <div class="mode-btns">
+    <button class="mode-btn major active" onclick="setMode('major',this)">Major</button>
+    <button class="mode-btn minor" onclick="setMode('minor',this)">minor</button>
+  </div>
+  <div class="key-display" id="key-display">C major</div>
+</div>
+
+<div class="tabs">
+  <button class="tab active" onclick="showPage('map',this)">1. Progression map</button>
+  <button class="tab" onclick="showPage('rules',this)">2. Movement rules</button>
+  <button class="tab" onclick="showPage('examples',this)">3. Famous examples</button>
+  <button class="tab" onclick="showPage('tension',this)">4. Tension &amp; resolution</button>
+</div>
+
+<!-- ═══════════════════════════════════════════════ PAGE 1 ═══ -->
+<div id="page-map" class="page active">
+  <div class="section-title">The seven diatonic chords</div>
+  <div class="section-sub" id="map-sub">Click any Roman numeral to see where it naturally wants to go.</div>
+  <div class="circle-wrap">
+    <svg width="100%" viewBox="0 0 520 380" role="img">
+      <title>Chord progression circle</title>
+      <defs>
+        <marker id="arr-dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#1a1a18" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+        <marker id="arr-light" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="#bbb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <g id="highlight-arrows"></g>
+
+      <!-- 1 — Tonic (stable) → green -->
+      <g style="cursor:pointer" onclick="selectChord(1)">
+        <circle id="node-1" cx="243" cy="80" r="34" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.5"/>
+        <text id="nt-1" x="243" y="72" text-anchor="middle" font-size="16" font-weight="600" fill="#27500A" dominant-baseline="central">I</text>
+        <text id="nl-1" x="243" y="94" text-anchor="middle" font-size="10" fill="#3B6D11">C major</text>
+      </g>
+      <!-- 2 — Pre-dominant (mild tension) → amber -->
+      <g style="cursor:pointer" onclick="selectChord(2)">
+        <circle id="node-2" cx="152" cy="155" r="30" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+        <text id="nt-2" x="152" y="147" text-anchor="middle" font-size="14" font-weight="500" fill="#633806" dominant-baseline="central">ii</text>
+        <text id="nl-2" x="152" y="167" text-anchor="middle" font-size="10" fill="#854F0B">D minor</text>
+      </g>
+      <!-- 3 — Tonic (stable) → green -->
+      <g style="cursor:pointer" onclick="selectChord(3)">
+        <circle id="node-3" cx="358" cy="155" r="30" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1"/>
+        <text id="nt-3" x="358" y="147" text-anchor="middle" font-size="14" font-weight="500" fill="#27500A" dominant-baseline="central">iii</text>
+        <text id="nl-3" x="358" y="167" text-anchor="middle" font-size="10" fill="#3B6D11">E minor</text>
+      </g>
+      <!-- 4 — Pre-dominant (mild tension) → amber -->
+      <g style="cursor:pointer" onclick="selectChord(4)">
+        <circle id="node-4" cx="115" cy="255" r="30" fill="#FAEEDA" stroke="#854F0B" stroke-width="1"/>
+        <text id="nt-4" x="115" y="247" text-anchor="middle" font-size="14" font-weight="500" fill="#633806" dominant-baseline="central">IV</text>
+        <text id="nl-4" x="115" y="267" text-anchor="middle" font-size="10" fill="#854F0B">F major</text>
+      </g>
+      <!-- 5 — Dominant (high tension) → coral/red -->
+      <g style="cursor:pointer" onclick="selectChord(5)">
+        <circle id="node-5" cx="396" cy="255" r="34" fill="#FAECE7" stroke="#993C1D" stroke-width="1.5"/>
+        <text id="nt-5" x="396" y="247" text-anchor="middle" font-size="16" font-weight="600" fill="#712B13" dominant-baseline="central">V</text>
+        <text id="nl-5" x="396" y="269" text-anchor="middle" font-size="10" fill="#993C1D">G major</text>
+      </g>
+      <!-- 6 — Tonic (stable) → green -->
+      <g style="cursor:pointer" onclick="selectChord(6)">
+        <circle id="node-6" cx="185" cy="325" r="30" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1"/>
+        <text id="nt-6" x="185" y="317" text-anchor="middle" font-size="14" font-weight="500" fill="#27500A" dominant-baseline="central">vi</text>
+        <text id="nl-6" x="185" y="337" text-anchor="middle" font-size="10" fill="#3B6D11">A minor</text>
+      </g>
+      <!-- 7 — Dominant (high tension) → coral/red -->
+      <g style="cursor:pointer" onclick="selectChord(7)">
+        <circle id="node-7" cx="325" cy="325" r="30" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+        <text id="nt-7" x="325" y="317" text-anchor="middle" font-size="13" font-weight="500" fill="#712B13" dominant-baseline="central">vii°</text>
+        <text id="nl-7" x="325" y="337" text-anchor="middle" font-size="10" fill="#993C1D">B dim</text>
+      </g>
+
+      <text x="16" y="370" text-anchor="start" font-size="12" fill="#aaa">← Click a chord</text>
+    </svg>
+
+    <div class="map-legend">
+      <div class="map-legend-label">Arrow key:</div>
+      <div class="map-legend-items">
+        <span class="map-legend-item">
+          <svg width="32" height="12" viewBox="0 0 32 12"><defs><marker id="arr-dark-lg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#1a1a18" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><line x1="2" y1="6" x2="26" y2="6" stroke="#1a1a18" stroke-width="2" marker-end="url(#arr-dark-lg)"/></svg>
+          Common next chord
+        </span>
+        <span class="map-legend-item">
+          <svg width="32" height="12" viewBox="0 0 32 12"><defs><marker id="arr-lt-lg" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5" markerHeight="5" orient="auto-start-reverse"><path d="M2 1L8 5L2 9" fill="none" stroke="#bbb" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker></defs><line x1="2" y1="6" x2="26" y2="6" stroke="#bbb" stroke-width="1.5" marker-end="url(#arr-lt-lg)"/></svg>
+          Uncommon (use sparingly)
+        </span>
+        <span class="map-legend-item" style="color:#c0392b; font-style:italic;">
+          No arrow = avoid it
+        </span>
+      </div>
+    </div>
+
+    <div class="map-legend" style="margin-top:8px;">
+      <div class="map-legend-label">Chord function:</div>
+      <div class="map-legend-items">
+        <span class="map-legend-item">
+          <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#EAF3DE" stroke="#3B6D11" stroke-width="1.2"/></svg>
+          Tonic — stable, resolved (I, iii, vi)
+        </span>
+        <span class="map-legend-item">
+          <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#FAEEDA" stroke="#854F0B" stroke-width="1.2"/></svg>
+          Pre-dominant — mild tension (ii, IV)
+        </span>
+        <span class="map-legend-item">
+          <svg width="14" height="14" viewBox="0 0 14 14"><circle cx="7" cy="7" r="6" fill="#FAECE7" stroke="#993C1D" stroke-width="1.2"/></svg>
+          Dominant — high tension, pulls to I (V, vii°)
+        </span>
+      </div>
+    </div>
+
+    <div class="chord-info" id="chord-info">
+      <div class="chord-desc">Select a chord to explore where it moves</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ PAGE 2 ═══ -->
+<div id="page-rules" class="page">
+  <div class="section-title">Chord movement rules</div>
+  <div class="section-sub">Click a chord to see its typical movements and how common they are.</div>
+  <div class="legend">
+    <span class="legend-item"><span class="legend-dot" style="background:#3b82f6"></span>Common next chord</span>
+    <span class="legend-item"><span class="legend-dot" style="background:#888"></span>Uncommon — use sparingly</span>
+  </div>
+  <div class="flow-grid" id="flow-grid"></div>
+  <div class="flow-detail" id="flow-detail">
+    <strong>Click any chord above</strong> to see a detailed explanation of its movement options.
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ PAGE 3 ═══ -->
+<div id="page-examples" class="page">
+  <div class="section-title">Famous progressions</div>
+  <div class="section-sub" id="examples-sub">Common chord progressions in C major — chord names update with your key selection.</div>
+  <div class="prog-list" id="prog-list"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ PAGE 4 ═══ -->
+<div id="page-tension" class="page">
+  <div class="section-title">Tension and resolution</div>
+  <div class="section-sub">Harmonic tension is what makes music feel like it's moving somewhere. Here's the spectrum.</div>
+  <div class="tension-grid" id="tension-grid"></div>
+
+  <div style="margin-top:1.5rem">
+    <div class="section-title" style="font-size:14px; margin-bottom:8px" id="voice-title">Why V → I always feels resolved</div>
+    <svg id="voice-svg" width="100%" viewBox="0 0 520 130" role="img">
+      <title>Voice leading: V7 to I</title>
+      <defs>
+        <marker id="arr2" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M2 1L8 5L2 9" fill="none" stroke="context-stroke" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </marker>
+      </defs>
+      <!-- V7 box -->
+      <rect x="20" y="16" width="190" height="100" rx="8" fill="#FAECE7" stroke="#993C1D" stroke-width="1"/>
+      <text id="vl-v7-title" x="115" y="34" text-anchor="middle" font-size="13" font-weight="500" fill="#712B13">V7 (G7 in C major)</text>
+      <text id="vl-v7-n1" x="36" y="54"  font-size="12" fill="#993C1D">B  — leading tone</text>
+      <text id="vl-v7-n2" x="36" y="70"  font-size="12" fill="#993C1D">D  — common tone</text>
+      <text id="vl-v7-n3" x="36" y="86"  font-size="12" fill="#993C1D">F  — tritone</text>
+      <text id="vl-v7-n4" x="36" y="102" font-size="12" fill="#993C1D">G  — root</text>
+      <!-- I box -->
+      <rect x="310" y="16" width="190" height="100" rx="8" fill="#EEEDFE" stroke="#534AB7" stroke-width="1.5"/>
+      <text id="vl-i-title" x="405" y="34" text-anchor="middle" font-size="13" font-weight="500" fill="#3C3489">I (C major)</text>
+      <text id="vl-i-n1" x="326" y="54"  font-size="12" fill="#534AB7">C  — resolves up ½ step</text>
+      <text id="vl-i-n2" x="326" y="70"  font-size="12" fill="#534AB7">D  — stays</text>
+      <text id="vl-i-n3" x="326" y="86"  font-size="12" fill="#534AB7">E  — resolves down ½ step</text>
+      <text id="vl-i-n4" x="326" y="102" font-size="12" fill="#534AB7">C  — resolves down 5th</text>
+      <!-- arrows -->
+      <line x1="210" y1="51"  x2="308" y2="51"  stroke="#993C1D" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <line x1="210" y1="67"  x2="308" y2="67"  stroke="#888"    stroke-width="1"   stroke-dasharray="4 3" marker-end="url(#arr2)"/>
+      <line x1="210" y1="83"  x2="308" y2="83"  stroke="#993C1D" stroke-width="1.2" marker-end="url(#arr2)"/>
+      <line x1="210" y1="99"  x2="308" y2="99"  stroke="#993C1D" stroke-width="1.2" marker-end="url(#arr2)"/>
+    </svg>
+    <p class="voice-note" id="vl-footnote">The leading tone pulls up by a half step to the tonic; the tritone partner pulls down by a half step — the smallest, most inevitable motion in music.</p>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════════════════
+// KEY / NOTE LOGIC
+// ═══════════════════════════════════════════════════════════════
+
+const CHROMATIC = ['C','C#','D','D#','E','F','F#','G','G#','A','A#','B'];
+const FLAT_ALIAS = { 'C#':'Db','D#':'Eb','F#':'Gb','G#':'Ab','A#':'Bb' };
+
+const MAJOR_STEPS = [0,2,4,5,7,9,11];
+
+const MINOR_STEPS = [0,2,3,5,7,8,10];
+
+const MAJOR_QUALITIES = ['major','minor','minor','major','major','minor','dim'];
+const MINOR_QUALITIES = ['minor','dim','major','minor','minor','major','major'];
+
+const MAJOR_NUMERALS = ['I','ii','iii','IV','V','vi','vii°'];
+const MINOR_NUMERALS = ['i','ii°','III','iv','v','VI','VII'];
+
+let currentNote = 'C';
+let currentAcc  = '';
+let currentMode = 'major';
+
+function noteIndex(n, acc) {
+  let name = n + acc;
+  if (acc === 'b') {
+    const flatToSharp = { 'Cb':'B','Db':'C#','Eb':'D#','Fb':'E','Gb':'F#','Ab':'G#','Bb':'A#' };
+    name = flatToSharp[name] || name;
+  }
+  return CHROMATIC.indexOf(name.replace('♮',''));
+}
+
+function displayNote(semitone, preferFlat) {
+  const sharp = CHROMATIC[((semitone) % 12 + 12) % 12];
+  if (preferFlat && FLAT_ALIAS[sharp]) return FLAT_ALIAS[sharp];
+  return sharp;
+}
+
+function getScaleNotes() {
+  const root = noteIndex(currentNote, currentAcc);
+  const steps = currentMode === 'major' ? MAJOR_STEPS : MINOR_STEPS;
+  const preferFlat = (currentAcc === 'b') || currentNote === 'F';
+  return steps.map(s => displayNote(root + s, preferFlat));
+}
+
+function getChordName(degree) { // degree 1-7
+  const notes = getScaleNotes();
+  const note   = notes[degree - 1];
+  const quals  = currentMode === 'major' ? MAJOR_QUALITIES : MINOR_QUALITIES;
+  const q      = quals[degree - 1];
+  const numer  = currentMode === 'major' ? MAJOR_NUMERALS[degree-1] : MINOR_NUMERALS[degree-1];
+  let suffix = '';
+  if (q === 'minor') suffix = 'm';
+  if (q === 'dim')   suffix = '°';
+  return { name: note + suffix, note, quality: q, numeral: numer };
+}
+
+function getKeyLabel() {
+  const acc = currentAcc === '#' ? '♯' : currentAcc === 'b' ? '♭' : '';
+  return currentNote + acc + ' ' + currentMode;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// UI SETTERS
+// ═══════════════════════════════════════════════════════════════
+function setNote(n, btn) {
+  currentNote = n;
+  document.querySelectorAll('.note-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  onKeyChange();
+}
+function setAcc(a, btn) {
+  currentAcc = a;
+  document.querySelectorAll('.acc-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  onKeyChange();
+}
+function setMode(m, btn) {
+  currentMode = m;
+  document.querySelectorAll('.mode-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  onKeyChange();
+}
+
+function onKeyChange() {
+  document.getElementById('key-display').textContent = getKeyLabel();
+  updateCircleLabels();
+  rebuildFlowGrid();
+  rebuildProgressions();
+  buildTensionGrid();
+  updateVoiceLeading();
+  document.getElementById('chord-info').innerHTML = '<div class="chord-desc">Select a chord to explore where it moves</div>';
+  document.getElementById('highlight-arrows').innerHTML = '';
+  for (let i = 1; i <= 7; i++) document.getElementById('node-' + i).setAttribute('stroke-width','1');
+  document.getElementById('node-1').setAttribute('stroke-width','1.5');
+  document.getElementById('node-5').setAttribute('stroke-width','1.5');
+}
+
+const TENSION_COLORS = {
+  tonic:    { fill:'#EAF3DE', stroke:'#3B6D11', text:'#27500A', sub:'#3B6D11' },
+  predom:   { fill:'#FAEEDA', stroke:'#854F0B', text:'#633806', sub:'#854F0B' },
+  dominant: { fill:'#FAECE7', stroke:'#993C1D', text:'#712B13', sub:'#993C1D' },
+};
+const DEGREE_FUNCTION = ['tonic','predom','tonic','predom','dominant','tonic','dominant'];
+
+function updateCircleLabels() {
+  const nums = currentMode === 'major' ? MAJOR_NUMERALS : MINOR_NUMERALS;
+  for (let i = 1; i <= 7; i++) {
+    const c = getChordName(i);
+    document.getElementById('nt-' + i).textContent = nums[i-1];
+    document.getElementById('nl-' + i).textContent = c.name;
+    const col = TENSION_COLORS[DEGREE_FUNCTION[i-1]];
+    document.getElementById('node-' + i).setAttribute('fill', col.fill);
+    document.getElementById('node-' + i).setAttribute('stroke', col.stroke);
+    document.getElementById('nt-' + i).setAttribute('fill', col.text);
+    document.getElementById('nl-' + i).setAttribute('fill', col.sub);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// CHORD DATA — MAJOR & MINOR
+// ═══════════════════════════════════════════════════════════════
+const majorChordData = {
+  1: { role:'Tonic — home base',
+       goesTo:{ 'IV':'common','V':'common','vi':'common','ii':'common','iii':'rare','vii°':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is home. From I, you can go <em>anywhere</em>. Most common next steps: I → IV (moves the story forward), I → V (sets up tension), I → vi (adds emotion).` },
+  2: { role:'Supertonic — pre-dominant',
+       goesTo:{ 'V':'common','vii°':'common','IV':'common','I':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is a "pre-dominant" — it creates mild tension demanding a move to V. ii → V → I is one of the most powerful cadential moves in tonal music.` },
+  3: { role:'Mediant — ambiguous',
+       goesTo:{ 'vi':'common','IV':'common','ii':'rare','I':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is the trickiest chord. It shares two notes with I and two with V. It most naturally falls to vi, or moves to IV. Rarely goes directly back to I.` },
+  4: { role:'Subdominant — gentle departure',
+       goesTo:{ 'V':'common','I':'common','ii':'common','vii°':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is the "subdominant" — moves away from home without creating strong tension. IV → V → I is the classic perfect cadence. IV → I creates the plagal ("amen") cadence.` },
+  5: { role:'Dominant — maximum tension',
+       goesTo:{ 'I':'common','vi':'common','IV':'rare','ii':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is the most tense chord — it pulls powerfully toward I. V → I is the <em>authentic cadence</em>. V → vi is the "deceptive cadence" — fakes a landing on vi instead of I.` },
+  6: { role:'Submediant — emotional',
+       goesTo:{ 'ii':'common','IV':'common','V':'common','I':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> (relative minor) gives music emotional depth. It can stand in for I. From vi, the most natural move is to ii or IV. Often the emotional heart of I–V–vi–IV progressions.` },
+  7: { role:'Leading-tone — most tense',
+       goesTo:{ 'I':'common','iii':'common','V':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is built on the leading tone — a half step below the tonic. Its diminished quality creates maximum dissonance, making resolution to I almost unavoidable.` },
+};
+
+const minorChordData = {
+  1: { role:'Tonic minor — home base',
+       goesTo:{ 'iv':'common','v':'common','VI':'common','ii°':'common','III':'rare','VII':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is home in the minor key. Darker and more introspective than major. Can move anywhere, but most naturally goes to iv (minor subdominant) or v/V.` },
+  2: { role:'Supertonic diminished — pre-dominant',
+       goesTo:{ 'v':'common','V':'common','iv':'common','i':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is the diminished supertonic — a pre-dominant chord with a dark color. Often moves to v or the borrowed V (major dominant) before resolving to i.` },
+  3: { role:'Mediant major — modal color',
+       goesTo:{ 'VI':'common','VII':'common','iv':'common','i':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is the relative major — the same chord as the I of the relative major key. Creates a bright contrast in a minor context. Flows naturally to VI or VII.` },
+  4: { role:'Subdominant minor — somber pull',
+       goesTo:{ 'v':'common','V':'common','i':'common','ii°':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is the minor subdominant — one of the most characteristic chords in minor. Its minor quality deepens the mood. iv → v → i is a common minor cadence.` },
+  5: { role:'Dominant minor — gentler tension',
+       goesTo:{ 'i':'common','VI':'common','III':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is the natural minor dominant. Softer than a major V, it still pulls toward i but with less urgency. Often composers raise the 7th to create a major V for a stronger cadence.` },
+  6: { role:'Submediant major — bright contrast',
+       goesTo:{ 'III':'common','VII':'common','iv':'common','ii°':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is the major submediant — a bright major chord in a minor key. Creates emotional contrast. Very common in minor-key rock and pop (i–VI–III–VII is the "minor axis").` },
+  7: { role:'Subtonic major — modal momentum',
+       goesTo:{ 'i':'common','III':'common','VI':'common','iv':'rare' },
+       desc: d => `<strong>${d.numeral} (${d.name})</strong> is the subtonic — a whole step below the tonic. Less tense than the leading tone. Creates modal (Aeolian) momentum toward i, often in rock and folk minor progressions.` },
+};
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 1 — CIRCLE
+// ═══════════════════════════════════════════════════════════════
+const highlightArrows = document.getElementById('highlight-arrows');
+const chordInfoEl     = document.getElementById('chord-info');
+
+// Node centres and radii
+const nodePos = {
+  1: { cx:243, cy: 80, r:34 },
+  2: { cx:152, cy:155, r:30 },
+  3: { cx:358, cy:155, r:30 },
+  4: { cx:115, cy:255, r:30 },
+  5: { cx:396, cy:255, r:34 },
+  6: { cx:185, cy:325, r:30 },
+  7: { cx:325, cy:325, r:30 },
+};
+
+// Perpendicular curve offset per edge (positive = curve left, negative = curve right)
+const edgeCurve = {
+  '1-2': -28, '1-3':  28, '1-4': -18, '1-5':  18,
+  '1-6': -30, '1-7':  30,
+  '2-4': -22, '2-5':  35, '2-7':  28,
+  '3-4': -35, '3-6': -28,
+  '4-1':  18, '4-5':  22,
+  '5-1': -18, '5-6': -28,
+  '6-2': -25, '6-4': -20,
+  '7-1': -30, '7-3': -25,
+};
+
+function computeArrowPath(from, to) {
+  const s = nodePos[from], t = nodePos[to];
+  if (!s || !t) return null;
+  const dx = t.cx - s.cx, dy = t.cy - s.cy;
+  const dist = Math.sqrt(dx*dx + dy*dy);
+  const ux = dx/dist, uy = dy/dist;
+  const px = -uy, py = ux;
+  const curve = edgeCurve[from + '-' + to] || 0;
+  const mx = (s.cx + t.cx)/2 + px * curve;
+  const my = (s.cy + t.cy)/2 + py * curve;
+  const sdx = mx - s.cx, sdy = my - s.cy;
+  const sl  = Math.sqrt(sdx*sdx + sdy*sdy);
+  const sx  = s.cx + (sdx/sl) * (s.r + 2);
+  const sy  = s.cy + (sdy/sl) * (s.r + 2);
+  const tdx = mx - t.cx, tdy = my - t.cy;
+  const tl  = Math.sqrt(tdx*tdx + tdy*tdy);
+  const ex  = t.cx + (tdx/tl) * (t.r + 6);
+  const ey  = t.cy + (tdy/tl) * (t.r + 6);
+  return `M ${sx.toFixed(1)} ${sy.toFixed(1)} Q ${mx.toFixed(1)} ${my.toFixed(1)} ${ex.toFixed(1)} ${ey.toFixed(1)}`;
+}
+
+function drawArrow(from, to, color, width) {
+  const d = computeArrowPath(from, to);
+  if (!d) return;
+  const p = document.createElementNS('http://www.w3.org/2000/svg','path');
+  p.setAttribute('d', d);
+  p.setAttribute('fill','none');
+  p.setAttribute('stroke', color);
+  p.setAttribute('stroke-width', String(width));
+  const markerMap = { '#1a1a18':'arr-dark', '#bbb':'arr-light' };
+  p.setAttribute('marker-end', `url(#${markerMap[color] || 'arr-light'})`);
+  p.setAttribute('opacity','0.85');
+  highlightArrows.appendChild(p);
+}
+
+function numToIndex(numStr) {
+  const majorMap = { 'I':1,'ii':2,'iii':3,'IV':4,'V':5,'vi':6,'vii°':7, 'Any chord':0 };
+  const minorMap = { 'i':1,'ii°':2,'III':3,'iv':4,'v':5,'VI':6,'VII':7, 'V':5, 'Any chord':0 };
+  const map = currentMode === 'major' ? majorMap : minorMap;
+  return map[numStr] || 0;
+}
+
+function selectChord(n) {
+  highlightArrows.innerHTML = '';
+  for (let i = 1; i <= 7; i++) {
+    const sw = (i === 1 || i === 5) ? '1.5' : '1';
+    document.getElementById('node-' + i).setAttribute('stroke-width', i === n ? '2.5' : sw);
+  }
+  const data   = currentMode === 'major' ? majorChordData : minorChordData;
+  const d      = data[n];
+  const chordI = getChordName(n);
+  const colorMap = { free:'#1a1a18', common:'#1a1a18', rare:'#bbb', back:'#bbb' };
+  const widthMap = { free: 2, common: 2, rare: 1.5, back: 1.5 };
+  for (const [dest, type] of Object.entries(d.goesTo)) {
+    if (dest === 'Any chord') {
+      for (let t = 1; t <= 7; t++) if (t !== n) drawArrow(n, t, colorMap.free, widthMap.free);
+    } else {
+      const dn = numToIndex(dest);
+      if (dn) drawArrow(n, dn, colorMap[type], widthMap[type]);
+    }
+  }
+  const destHtml = Object.entries(d.goesTo).map(([k, v]) => {
+    if (k === 'Any chord') return '<span style="color:#22c55e;font-weight:500">→ any chord</span>';
+    const idx = numToIndex(k);
+    const cn  = idx ? getChordName(idx) : null;
+    const label = cn ? `${k} (${cn.name})` : k;
+    const color = (v === 'common' || v === 'free') ? '#1a1a18' : '#bbb';
+    const weight = (v === 'common' || v === 'free') ? '600' : '400';
+    return `<span style="color:${color};font-weight:${weight}">→ ${label}</span>`;
+  }).join('  ');
+
+  chordInfoEl.innerHTML = `
+    <div class="chord-name">${chordI.numeral} — ${chordI.name}</div>
+    <div class="chord-sub">${chordI.quality} · ${d.role}</div>
+    <div class="chord-goes">${destHtml}</div>`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 2 — FLOW GRID
+// ═══════════════════════════════════════════════════════════════
+function rebuildFlowGrid() {
+  const grid   = document.getElementById('flow-grid');
+  const detail = document.getElementById('flow-detail');
+  grid.innerHTML = '';
+  detail.innerHTML = '<strong>Click any chord above</strong> to see a detailed explanation of its movement options.';
+  const data = currentMode === 'major' ? majorChordData : minorChordData;
+  for (let i = 1; i <= 7; i++) {
+    const d      = data[i];
+    const chordI = getChordName(i);
+    const card   = document.createElement('div');
+    card.className = 'flow-card';
+    const chips = Object.entries(d.goesTo).map(([k,v]) => {
+      if (k === 'Any chord') return `<span class="chip free">any</span>`;
+      const idx = numToIndex(k);
+      const cn  = idx ? getChordName(idx) : null;
+      const label = cn ? `${k} (${cn.name})` : k;
+      const cls = v==='free'?'free':v==='common'?'common':v==='back'?'back':'rare';
+      return `<span class="chip ${cls}">${label}</span>`;
+    }).join('');
+    card.innerHTML = `
+      <div class="from">${chordI.numeral}</div>
+      <div class="from-name">${chordI.name} · ${chordI.quality}</div>
+      <div class="arrow">${d.role}</div>
+      <div class="to-chips">${chips}</div>`;
+    card.addEventListener('click', () => {
+      document.querySelectorAll('.flow-card').forEach(c => c.classList.remove('active'));
+      card.classList.add('active');
+      detail.innerHTML = d.desc(chordI);
+    });
+    grid.appendChild(card);
+  }
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 3 — FAMOUS PROGRESSIONS
+// ═══════════════════════════════════════════════════════════════
+const majorProgs = [
+  { name:'I – V – vi – IV  (the "Axis" progression)',       chords:[1,5,6,4], note:'Used in hundreds of pop songs — "Let It Be", "No Woman No Cry", "Someone Like You". The vi gives emotional depth before IV brings it back.' },
+  { name:'I – IV – V – I  (12-bar blues root)',             chords:[1,4,5,1], note:'Foundation of blues, rock, and country. Strong authentic V→I cadence. Think "Johnny B. Goode" and nearly every 12-bar blues.' },
+  { name:'ii – V – I  (jazz cadence)',                      chords:[2,5,1],   note:'The most important movement in jazz. Creates a complete harmonic sentence. Found in "Autumn Leaves", "All The Things You Are", and countless standards.' },
+  { name:'I – vi – IV – V  (50s doo-wop)',                  chords:[1,6,4,5], note:'Heart of classic doo-wop and early rock & roll. "Stand By Me", "Earth Angel", "Blue Moon".' },
+  { name:'vi – IV – I – V  (minor-feel pop)',               chords:[6,4,1,5], note:'Starting on vi makes it sound melancholic despite being in major. "Grenade" by Bruno Mars, "Demons" by Imagine Dragons.' },
+  { name:'I – V – IV  (folk / rock)',                       chords:[1,5,4],   note:'"La Bamba" and "Twist and Shout" shape. IV after V is unconventional — that\'s what gives it drive.' },
+  { name:'iii – vi – ii – V – I  (circle of 4ths)',         chords:[3,6,2,5,1], note:'Each chord is a 4th above the last. The most logical harmonic motion in tonal music. Widely used in jazz and classical.' },
+  { name:'I – IV – I – V  (country shuffle)',               chords:[1,4,1,5], note:'Classic country and rockabilly backbone. The repeated I chord anchors a swinging back-and-forth feel. "Folsom Prison Blues" territory.' },
+  { name:'I – iii – IV – V  (ascending stepwise)',          chords:[1,3,4,5], note:'The bass line rises I→iii→IV→V. Creates a sense of lift and forward momentum. Used in "Build Me Up Buttercup" and many Motown tracks.' },
+  { name:'I – IV – vi – V  (pop-rock staple)',              chords:[1,4,6,5], note:'A brighter cousin of the Axis. Landing on vi before V gives a brief emotional dip before the push home. Common in anthemic rock choruses.' },
+  { name:'I – I – IV – IV – V – IV – I – V  (8-bar blues)', chords:[1,4,5,4], note:'Shortened version of the 8-bar blues form. "Heartbreak Hotel", "Worried Man Blues". IV immediately after I creates instant bluesy warmth.' },
+  { name:'ii – IV – I – V  (singer-songwriter loop)',       chords:[2,4,1,5], note:'Opens with the pre-dominant ii before the subdominant IV, then resolves. A sophisticated-sounding loop found in folk, indie, and Bossa Nova.' },
+  { name:'I – vi – ii – V  (rhythm changes A-section)',     chords:[1,6,2,5], note:'The harmonic backbone of Gershwin\'s "I Got Rhythm." Used in over 1,000 jazz heads. Clean, symmetrical, and endlessly improvisation-friendly.' },
+];
+
+const minorProgs = [
+  { name:'i – VI – III – VII  (the "minor axis")',          chords:[1,6,3,7], note:'The minor equivalent of the Axis progression. Ubiquitous in rock and pop. "Stairway to Heaven" intro, "Numb" by Linkin Park.' },
+  { name:'i – iv – v – i  (minor cadence)',                 chords:[1,4,5,1], note:'Pure natural minor feel. The minor v is softer than major V — brooding, not explosive. Core of traditional minor-key folk.' },
+  { name:'i – VII – VI – VII  (rock minor)',                chords:[1,7,6,7], note:'Common in hard rock and metal. "Smoke on the Water" flavor. The repeating VII creates forward momentum.' },
+  { name:'ii° – v – i  (minor jazz)',                       chords:[2,5,1],   note:'Minor ii-V-I. The diminished ii° adds a darker tension before resolving. Essential in jazz ballads and bossa nova in minor.' },
+  { name:'i – VI – VII – i  (dramatic loop)',               chords:[1,6,7,1], note:'Circular, hypnotic feel. "All Along the Watchtower", "Mad World". The VI and VII major chords brighten the minor tonic.' },
+  { name:'i – III – VII – VI  (Andalusian-style)',          chords:[1,3,7,6], note:'Descending feel reminiscent of flamenco and baroque progressions. "Hit the Road Jack" and "Sultans of Swing" verse.' },
+  { name:'i – iv – VII – III  (descending minor)',          chords:[1,4,7,3], note:'A smooth descending bass line underpins this progression. Hauntingly elegant — popular in film scores, dark pop, and Neo-Soul.' },
+  { name:'i – VI – III – v  (melancholic loop)',            chords:[1,6,3,5], note:'Keeps the minor v for a moodier, unresolved pull. Avoids the major V cadence for an introspective, drifting quality.' },
+  { name:'i – VII – III – VI  (minor pop ascending)',       chords:[1,7,3,6], note:'Moves upward through the relative major region before landing on VI. Creates a bittersweet lift. Common in K-pop and cinematic pop.' },
+  { name:'i – iv – i – V  (flamenco cadence)',              chords:[1,4,1,5], note:'The raised major V gives the dramatic Phrygian-flavored snap back to i. Central to flamenco, Baroque, and Spanish-tinged music. "Malaguena".' },
+  { name:'i – III – VI – VII  (natural minor sequence)',    chords:[1,3,6,7], note:'Cycles through the upper diatonic chords before returning. "Losing My Religion", "One" by U2. Steady, cycling emotional weight.' },
+  { name:'VI – VII – i  (minor turnaround)',                chords:[6,7,1],   note:'A short, punchy turnaround into the minor tonic. The stepwise bass motion (6̂–7̂–1̂) makes it feel inevitable. Great for verse-to-chorus lifts.' },
+];
+
+const COLORS   = ['','c1','c2','c3','c4','c5','c6','c7'];
+
+function rebuildProgressions() {
+  const progList = document.getElementById('prog-list');
+  progList.innerHTML = '';
+  const progs = currentMode === 'major' ? majorProgs : minorProgs;
+  const nums  = currentMode === 'major' ? MAJOR_NUMERALS : MINOR_NUMERALS;
+  const sub   = document.getElementById('examples-sub');
+  sub.textContent = `Common chord progressions in ${getKeyLabel()} — chord names update with your key selection.`;
+
+  progs.forEach(p => {
+    const card = document.createElement('div');
+    card.className = 'prog-card';
+    const chordsHtml = p.chords.map((c, i) => {
+      const chordI = getChordName(c);
+      const arrow = i < p.chords.length - 1 ? '<span class="prog-arrow">→</span>' : '';
+      return `<div class="prog-chord ${COLORS[c]}">${chordI.name}<span class="numeral">${chordI.numeral}</span></div>${arrow}`;
+    }).join('');
+    card.innerHTML = `
+      <div class="prog-name">${p.name}</div>
+      <div class="prog-chords">${chordsHtml}</div>
+      <div class="prog-note">${p.note}</div>`;
+    progList.appendChild(card);
+  });
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 4 — TENSION & RESOLUTION
+// ═══════════════════════════════════════════════════════════════
+function buildTensionGrid() {
+  const pf       = (currentAcc === 'b') || currentNote === 'F';
+  const rootIdx  = noteIndex(currentNote, currentAcc);
+  const dn       = n => displayNote(rootIdx + n, pf);
+
+  const cn = d => getChordName(d).name;  // e.g. "G", "Am", "B°"
+  const num = d => (currentMode === 'major' ? MAJOR_NUMERALS : MINOR_NUMERALS)[d - 1];
+
+  const tonic      = dn(0);
+  const domRoot    = (rootIdx + 7) % 12;
+  const leadTone   = displayNote(domRoot + 4, pf); 
+  const tritone    = displayNote(domRoot + 10, pf); 
+  const tonicThird = displayNote(rootIdx + (currentMode === 'major' ? 4 : 3), pf);
+  const domName    = displayNote(domRoot, pf);       // root of V chord
+
+  const chip = (deg, style) => {
+    const name = cn(deg);
+    const n    = num(deg);
+    return `<span class="t-step ${style}">${n} <span style="font-weight:400;opacity:0.75">(${name})</span></span>`;
+  };
+
+  const tensions = currentMode === 'major' ? [
+    {
+      label: 'Stable (tonic)',
+      chips: [chip(1,'t-stable'), chip(6,'t-stable'), chip(3,'t-stable')],
+      desc: `${cn(1)}, ${cn(6)}, and ${cn(3)} feel like home. ${cn(6)} and ${cn(3)} share two notes each with ${cn(1)}, giving them a tonic color without being the tonic itself. Music can rest on these without needing to move.`
+    },
+    {
+      label: 'Mild tension (pre-dominant)',
+      chips: [chip(4,'t-mild'), chip(2,'t-mild')],
+      desc: `${cn(4)} and ${cn(2)} create a gentle forward pull. Both want to move to ${cn(5)} (the dominant) or back to ${cn(1)}. ${cn(2)} → ${cn(5)} → ${cn(1)} is the classic jazz cadence — a complete harmonic sentence.`
+    },
+    {
+      label: 'High tension (dominant)',
+      chips: [chip(5,'t-tense'), chip(7,'t-tense')],
+      desc: `${cn(5)} and ${cn(7)} contain the tritone ${leadTone}–${tritone}. In ${cn(5)}7, ${leadTone} is the leading tone pulling up a half step to ${tonic}, while ${tritone} pulls down a half step to ${tonicThird}. This double gravity makes resolution to ${cn(1)} nearly unavoidable.`
+    },
+    {
+      label: 'Deceptive cadence',
+      chips: [chip(5,'t-tense'), '<span class="t-arrow">→</span>', chip(6,'t-resolve')],
+      desc: `${cn(5)} sets up the expectation of resolving to ${cn(1)}, but lands on ${cn(6)} instead. The leading tone ${leadTone} still resolves up to ${tonic}, but the bass moves to ${cn(6).replace('m','')} — fooling the ear into a bittersweet landing rather than a full stop.`
+    },
+  ] : [
+    {
+      label: 'Stable (tonic)',
+      chips: [chip(1,'t-stable'), chip(3,'t-stable'), chip(6,'t-stable')],
+      desc: `${cn(1)}, ${cn(3)}, and ${cn(6)} feel like home in ${getKeyLabel()}. ${cn(3)} is the relative major — bright but settled. ${cn(6)} is the major submediant that lends warmth inside the minor context.`
+    },
+    {
+      label: 'Mild tension (pre-dominant)',
+      chips: [chip(4,'t-mild'), chip(2,'t-mild')],
+      desc: `${cn(4)} (minor subdominant) and ${cn(2)} (diminished supertonic) push forward toward the dominant. ${cn(4)}'s minor quality deepens the mood. ${cn(2)} is especially tense — its diminished quality adds urgency toward ${cn(5)} or the raised V.`
+    },
+    {
+      label: 'High tension (dominant)',
+      chips: [chip(5,'t-tense'), chip(7,'t-tense')],
+      desc: `${cn(5)} (natural minor v) has softer tension than a major V. Raising the 7th of the scale to ${leadTone} creates a major V (${domName}) with a proper leading tone — pulling up a half step to ${tonic} for a stronger cadence. ${cn(7)} (subtonic) creates modal momentum without the same urgency.`
+    },
+    {
+      label: 'Deceptive cadence',
+      chips: [chip(5,'t-tense'), '<span class="t-arrow">→</span>', chip(6,'t-resolve')],
+      desc: `The dominant (${cn(5)} or raised V: ${domName}) sets up resolution to ${cn(1)}, but lands on ${cn(6)} instead — a bright major chord that surprises the ear. Common in Baroque and Romantic minor-key music to extend phrases unexpectedly.`
+    },
+  ];
+
+  const tg = document.getElementById('tension-grid');
+  tg.innerHTML = '';
+  tensions.forEach(t => {
+    const card = document.createElement('div');
+    card.className = 'tension-card';
+    const steps = t.chips.join(' ');
+    card.innerHTML = `
+      <div class="tension-label">${t.label}</div>
+      <div class="tension-steps">${steps}</div>
+      <div class="tension-desc">${t.desc}</div>`;
+    tg.appendChild(card);
+  });
+}
+
+function updateVoiceLeading() {
+  const preferFlat = (currentAcc === 'b') || currentNote === 'F';
+  const rootIdx    = noteIndex(currentNote, currentAcc);
+
+  const domRoot = (rootIdx + 7) % 12;
+  const v7tones = {
+    third : displayNote(domRoot + 4, preferFlat), 
+    fifth : displayNote(domRoot + 7, preferFlat), 
+    b7th  : displayNote(domRoot + 10, preferFlat),
+    root  : displayNote(domRoot,      preferFlat), 
+  };
+
+  const tonicThirdOffset = currentMode === 'major' ? 4 : 3;
+  const iTones = {
+    root  : displayNote(rootIdx,                     preferFlat),
+    third : displayNote(rootIdx + tonicThirdOffset,  preferFlat),
+    fifth : displayNote(rootIdx + 7,                 preferFlat),
+  };
+
+  const numV = currentMode === 'major' ? 'V' : 'V'; 
+  const numI = currentMode === 'major' ? 'I' : 'i';
+  const vChordName = getChordName(5);
+  const iChordName = getChordName(1);
+
+  document.getElementById('voice-title').textContent   = `Why V → ${numI} always feels resolved`;
+  document.getElementById('vl-v7-title').textContent   = `V7 (${vChordName.note}7 in ${getKeyLabel()})`;
+  document.getElementById('vl-i-title').textContent    = `${numI} (${iChordName.name})`;
+
+  document.getElementById('vl-v7-n1').textContent = `${v7tones.third}  — leading tone`;
+  document.getElementById('vl-v7-n2').textContent = `${v7tones.fifth}  — common tone`;
+  document.getElementById('vl-v7-n3').textContent = `${v7tones.b7th}  — tritone`;
+  document.getElementById('vl-v7-n4').textContent = `${v7tones.root}  — root`;
+
+  document.getElementById('vl-i-n1').textContent = `${iTones.root}  — resolves up ½ step`;
+  document.getElementById('vl-i-n2').textContent = `${v7tones.fifth}  — stays`;
+  document.getElementById('vl-i-n3').textContent = `${iTones.third}  — resolves down ½ step`;
+  document.getElementById('vl-i-n4').textContent = `${iTones.root}  — resolves down 5th`;
+
+  document.getElementById('vl-footnote').textContent =
+    `${v7tones.third} (leading tone) pulls up a half step to ${iTones.root}; `+
+    `${v7tones.b7th} (tritone partner) pulls down a half step to ${iTones.third}. `+
+    `The smallest, most inevitable motion in music.`;
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE SWITCHER
+// ═══════════════════════════════════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+
+// ═══════════════════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════════════════
+buildTensionGrid();
+rebuildFlowGrid();
+rebuildProgressions();
+updateCircleLabels();
+updateVoiceLeading();
+document.getElementById('key-display').textContent = getKeyLabel();
+</script>
+</body>
+</html>
